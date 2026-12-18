@@ -1,0 +1,42 @@
+# Coverage floors — consumed by `cargo xtask cov-check` (see the `cov-check`
+# justfile recipe). Line coverage, measured by `cargo llvm-cov --lcov`.
+#
+# Floors are enforced locally via `just ci-gate` and in CI (G1 coverage job).
+# Waivers are temporary and reviewed: an expired or malformed waiver is a
+# hard failure, and a waiver floor at or above the permanent floor is a
+# config error. Remove a waiver as soon as the crate clears its floor.
+
+[floors]
+# Tier -> minimum line coverage percentage.
+tier1 = 90.0
+tier2 = 80.0
+# Tier 3 is measured and reported, not gating.
+tier3 = 0.0
+
+[crates]
+# Crate -> tier mapping. A crate with zero executable lines reports N/A and
+# is inactive for floors; the first executable implementation activates its
+# floor in the same change that adds it.
+relurpify-reforged = "tier1"
+xtask = "tier3"
+
+# First-party crates — floors activate the moment real code lands.
+relurpic-bridge = "tier2"
+relurpic-boundry-entity = "tier2"
+
+# Vendored mistralrs crates (folders renamed relurpfizz-*): measured and
+# reported, never gated — upstream vocabulary and coverage are the fork's
+# own concern.
+mistralrs-audio = "tier3"
+mistralrs-quant = "tier3"
+mistralrs-vision = "tier3"
+mistralrs-paged-attn = "tier3"
+mistralrs-flash-attn = "tier3"
+
+# Waivers are only needed when a gating crate measures below its floor.
+# Shape (all three keys required under [waivers.<crate>]):
+#
+# [waivers.relurpify-reforged]
+# floor = 85.0
+# expires = "2027-01-14"
+# reason = "Why the crate is below the floor, and what must land before expiry."

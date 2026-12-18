@@ -1,0 +1,206 @@
+[workspace]
+members = [
+    "xtask",
+    # Fork members (mistralrs crates, folders renamed relurpfizz-*).
+    # relurpfizz-core rejoined after the agent-engine strip (2026-12-18);
+    # stripped sources live in devdocs/stripped/relurpfizz-core.
+    "crates/relurpfizz-core",
+    "crates/relurpfizz-audio",
+    "crates/relurpfizz-quant",
+    "crates/relurpfizz-vision",
+    "crates/relurpfizz-paged-attn",
+    "crates/relurpfizz-flash-attn",
+    "crates/relurpic-bridge",
+    "crates/relurpic-boundry-entity",
+]
+exclude = [
+    # Vendored tyu is its own workspace (its crates inherit tyu's workspace
+    # tables, not ours) — nested workspaces must be excluded to resolve.
+    "vendor/tyu",
+]
+resolver = "3"
+
+[workspace.package]
+# Fork lineage: these tables serve the vendored mistralrs crates (renamed
+# folders, upstream package names). First-party crates (relurpify-reforged, relurpic-*)
+# declare their own metadata and do NOT inherit from here.
+version = "0.8.1"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT"
+authors = ["Eric Buehler"]
+description = "Fast, flexible LLM inference."
+homepage = "https://github.com/EricLBuehler/mistral.rs"
+repository = "https://github.com/EricLBuehler/mistral.rs"
+keywords = ["llm", "inference", "machine-learning", "ai", "transformers"]
+categories = ["science", "api-bindings"]
+
+[package]
+name = "relurpify-reforged"
+version = "0.1.0"
+edition = "2024"
+# Rust-ecosystem default dual license — revisit before the project is
+# published under its real identity.
+license = "MIT OR Apache-2.0"
+# MSRV: the minimum the workspace promises to build on. Raised to 1.98.1 by
+# bevy 0.20.1 (rust_version 1.97.1). Enforced by `just msrv` (G1) —
+# deliberately NOT the pinned toolchain in rust-toolchain.toml, which is the
+# exact stable CI develops on.
+rust-version = "1.98.1"
+
+[dependencies]
+bevy = "0.20.1"
+
+[dev-dependencies]
+proptest = "1"
+
+# Disk hygiene (flavite discipline, measured there at 74 GB -> 17 GB on a
+# large workspace): dev builds carry line tables only, and dependencies carry
+# no debug info at all. Verified empirically: coverage attribution is
+# unchanged under line-tables-only on this toolchain (the floor still
+# measures identically), so the coverage run needs no debuginfo override.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[workspace.lints.cargo]
+# The fork dependency table also serves relurpfizz-core, detached pending the
+# agent-engine strip; its consumer-only entries warn unused until it rejoins.
+unused_workspace_dependencies = "allow"
+# relurpic-bridge declares iceoryx2 ahead of its surface so the transport
+# design lands against a pinned version; remove once the bridge uses it.
+unused_dependencies = "allow"
+
+[workspace.lints.clippy]
+# Warnings are escalated to errors by the gate recipe (`just clippy` passes
+# -D warnings), not by the lint level — so local `cargo clippy` stays usable
+# while no warning can survive a gate.
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+[lints]
+workspace = true
+
+# -- fork dependency table (reconstructed from the mistralrs 0.8.1
+#    publishes + fork-added pins; see devdocs/RelurpFizz.md) --------------
+[workspace.dependencies]
+fancy-regex = { version = "0.21" }
+tempfile = { version = "3.27" }
+
+accelerate-src = { version = "0.3.2" }
+ahash = { version = "0.8.12" }
+akin = { version = "0.4.0" }
+anyhow = { version = "1.0.100" }
+apodize = { version = "1.0.0" }
+as-any = { version = "0.3.2" }
+async-trait = { version = "0.1.89" }
+base64 = { version = "0.22.1" }
+bm25 = { version = "2.3.2" }
+bytemuck = { version = "1.24.0" }
+bytemuck_derive = { version = "1.10.2" }
+byteorder = { version = "1.5.0" }
+candle-core = { version = "0.11.1" }
+candle-flash-attn = { version = "0.10.2" }
+candle-flash-attn-v3 = { version = "0.10.2" }
+candle-metal-kernels = { version = "0.10.2" }
+candle-nn = { version = "0.11.1" }
+cfgrammar = { version = "0.14.1" }
+chrono = { version = "0.4.43" }
+clap = { version = "4.5.54", features = ["derive", "wrap_help"] }
+csv = { version = "1.4.0" }
+cudaforge = { version = "0.1" }
+cutile = { version = "0.5" }
+derive-new = { version = "0.7.0" }
+derive_more = { version = "2.1.1", default-features = false, features = ["from"] }
+dirs = { version = "6.0.0" }
+dispatch2 = { version = "0.3.0", default-features = false, features = ["block2"] }
+either = { version = "1.15.0", features = ["serde"] }
+float8 = { version = "0.7.0" }
+futures = { version = "0.3" }
+galil-seiferas = { version = "0.1.5" }
+half = { version = "2.7.1" }
+hashbrown = { version = "0.16.1" }
+hf-hub = { version = "0.4.3", default-features = false, features = ["ureq", "tokio", "rustls-tls"] }
+hound = { version = "3.5.1" }
+html2text = { version = "0.16.6" }
+http = { version = "1.4.0" }
+image = { version = "0.25.9", default-features = false, features = ["bmp", "dds", "exr", "ff", "gif", "hdr", "ico", "jpeg", "png", "pnm", "qoi", "tga", "tiff", "webp"] }
+indexmap = { version = "2.13.0", features = ["serde"] }
+indicatif = { version = "0.18.3", features = ["rayon"] }
+intel-mkl-src = { version = "0.8.1", features = ["mkl-static-lp64-iomp"] }
+interprocess = { version = "2.2.3" }
+itertools = { version = "0.14.0" }
+lazy_static = { version = "1.5" }
+libc = { version = "0.2.180" }
+llguidance = { version = "1.2.0", default-features = false, features = ["lark"] }
+lrtable = { version = "0.14.1" }
+memmap2 = { version = "0.9.9" }
+mime_guess = { version = "2.0" }
+minijinja = { version = "2.14.0", features = ["builtins", "json"] }
+minijinja-contrib = { version = "2.14.0", features = ["pycompat"] }
+mistralrs-mcp = { version = "0.8.1", features = ["utoipa"] }
+num-traits = { version = "0.2.19" }
+objc = { version = "0.2" }
+objc2-foundation = { version = "0.3.2" }
+objc2-metal = { version = "0.3.2" }
+openai-harmony = { version = "0.0.8" }
+ordered-float = { version = "5.1.0" }
+parking_lot = { version = "0.12.5" }
+paste = { version = "1.0.15" }
+pyo3 = { version = "0.25.1", features = ["full", "extension-module", "either", "abi3-py310"] }
+radix_trie = { version = "0.3.0" }
+rand = { version = "0.9.2" }
+rand_distr = { version = "0.5.1" }
+rand_isaac = { version = "0.4.0" }
+rayon = { version = "1.11.0" }
+regex = { version = "1.12.2" }
+regex-automata = { version = "0.4.13", features = ["meta"] }
+reqwest = { version = "0.13.1", default-features = false, features = ["blocking", "rustls", "charset", "http2"] }
+rubato = { version = "0.16.2" }
+rust-mcp-schema = { version = "0.9.5", default-features = false, features = ["schema_utils", "latest"] }
+rustc-hash = { version = "2.1.1" }
+rustfft = { version = "6.4.1" }
+safetensors = { version = "0.8.0" }
+schemars = { version = "1.2.0" }
+scraper = { version = "0.25.0" }
+serde = { version = "1.0.228" }
+serde-big-array = { version = "0.5.1" }
+serde-saphyr = { version = "0.0.16" }
+serde_json = { version = "1.0.149" }
+serde_plain = { version = "1.0.2" }
+statrs = { version = "0.18.0" }
+strum = { version = "0.27.2", features = ["derive"] }
+symphonia = { version = "0.5.5", default-features = false, features = ["mp3", "flac", "vorbis", "wav", "isomp4", "ogg", "pcm"] }
+sysinfo = { version = "0.36.1" }
+thiserror = { version = "2.0.18" }
+tokenizers = { version = "0.21.4", default-features = false }
+tokio = { version = "1.49.0", features = ["full", "rt-multi-thread"] }
+tokio-rayon = { version = "2.1.0" }
+tokio-tungstenite = { version = "0.28.0" }
+toktrie = { version = "1.4.0" }
+toktrie_hf_tokenizers = { version = "1.2.0" }
+toml = { version = "0.9.11" }
+tqdm = { version = "0.8.0" }
+tracing = { version = "0.1.44" }
+tracing-subscriber = { version = "0.3.22", features = ["env-filter"] }
+urlencoding = { version = "2.1.3" }
+utoipa = { version = "5.4.0" }
+uuid = { version = "1.19.0", features = ["v4"] }
+variantly = { version = "0.4.0" }
+vob = { version = "3.0.6" }
+yoke = { version = "0.8.1", features = ["derive"] }
+
+# Fork-internal path deps (folders renamed to relurpfizz-*; package names
+# deliberately still mistralrs-*).
+mistralrs-audio = { path = "crates/relurpfizz-audio", version = "0.8.1" }
+mistralrs-quant = { path = "crates/relurpfizz-quant", version = "0.8.1" }
+mistralrs-vision = { path = "crates/relurpfizz-vision", version = "0.8.1" }
+mistralrs-paged-attn = { path = "crates/relurpfizz-paged-attn", version = "0.8.1" }
+mistralrs-flash-attn = { path = "crates/relurpfizz-flash-attn" }
+# tyu runtime layer (vendored at vendor/tyu, pinned submodule). Only the
+# hosted surface — loader-core + lmod come transitively. hosted-rt is for
+# tyu's own freestanding binaries and is not consumed here.
+hosted = { path = "vendor/tyu/crates/hosted" }
+relurpic-boundry-entity = { path = "crates/relurpic-boundry-entity" }

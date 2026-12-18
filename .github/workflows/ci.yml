@@ -1,0 +1,393 @@
+# CI — required gate.
+#
+# Thin caller: all gate logic lives in justfile recipes. CI == local —
+# `just ci-gate` reproduces every job below (flavite D-9 invariant).
+#
+# Jobs:
+#   gate-fmt-clippy   `just fmt` + `just clippy`                    (PRs + pushes)
+#   gate-test         `just test`                                   (PRs + pushes)
+#   gate-meta         `just guards` + `just anti-rot` + the negative tests
+#                     (AC-29 doctored lcov, AC-30 vocab, AC-31 converter,
+#                     AC-32 honesty — every gate must bite on a seeded
+#                     violation)                                 (PRs + pushes)
+#   extras-supply-chain  `just ci-extras-supply-chain` (doc/deny/audit) (PRs + pushes)
+#   extras-coverage      `just ci-extras-coverage` (llvm-cov + floors) (pushes only)
+#   extras-msrv-fuzz     `just ci-extras-msrv-fuzz` (MSRV + fuzz)      (pushes only)
+#
+# The heavy instrumented/fuzz builds run on merges to main; PRs are gated by
+# the gate-* jobs.
+#
+# Gate self-test: `gate-meta`'s coverage-negative step seeds a 50% lcov for
+# the root crate (floor 90%) and requires `just cov-check` to fail — a gate
+# that cannot be demonstrated red is not a gate.
+#
+# All actions are pinned to full commit SHAs; Dependabot
+# (.github/dependabot.yml) maintains the pins. checkout never persists
+# credentials, and rust-cache is lookup-only on pull_request runs so a fork
+# PR can never write the shared cache.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+    # Docs-only pushes skip CI entirely. Path filters are not evaluated for
+    # tag pushes.
+    paths-ignore:
+      - 'devdocs/**'
+      - 'docs/**'
+      - '*.md'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'devdocs/**'
+      - 'docs/**'
+      - '*.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  gate-fmt-clippy:
+    name: gate-fmt-clippy (ubuntu-26.04)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: 1.55.1
+
+      # Container runners (act, bare ubuntu:26.04) lack git/cargo; GitHub
+      # hosted runners ship them, so this is a no-op there (env.ACT unset).
+      - name: Provision container toolchain
+        if: ${{ env.ACT == 'true' }}
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq git curl build-essential fasm
+          curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+
+      # PR runs are lookup-only, so a fork PR cannot write the shared cache.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: ${{ !env.ACT }}
+        with:
+          key: ubuntu-26.04-rust-${{ hashFiles('Cargo.lock') }}
+          lookup-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: fmt + clippy
+        run: |
+          just fmt
+          just clippy
+
+  gate-test:
+    name: gate-test (ubuntu-26.04)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: 1.55.1
+
+      # Container runners (act, bare ubuntu:26.04) lack git/cargo; GitHub
+      # hosted runners ship them, so this is a no-op there (env.ACT unset).
+      - name: Provision container toolchain
+        if: ${{ env.ACT == 'true' }}
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq git curl build-essential fasm
+          curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: ${{ !env.ACT }}
+        with:
+          key: ubuntu-26.04-rust-${{ hashFiles('Cargo.lock') }}
+          lookup-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: test
+        run: just test
+
+  gate-meta:
+    name: gate-meta (ubuntu-26.04)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: 1.55.1
+
+      # Container runners (act, bare ubuntu:26.04) lack git/cargo; GitHub
+      # hosted runners ship them, so this is a no-op there (env.ACT unset).
+      - name: Provision container toolchain
+        if: ${{ env.ACT == 'true' }}
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq git curl build-essential fasm
+          curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: ${{ !env.ACT }}
+        with:
+          key: ubuntu-26.04-rust-${{ hashFiles('Cargo.lock') }}
+          lookup-only: ${{ github.event_name == 'pull_request' }}
+
+      # Gate steps run FIRST — an early failure must never skip a gate.
+      - name: structural guards
+        run: just guards
+
+      - name: anti-rot gates
+        run: just anti-rot
+
+      # Negative test: a doctored 50% lcov for the root crate (tier-1 floor:
+      # 90%) must FAIL cov-check. Proves the floor gate is actually wired.
+      - name: coverage-negative (AC-29)
+        run: |
+          set -euo pipefail
+          mkdir -p target/llvm-cov
+          cat > target/llvm-cov/lcov.info << 'EOF'
+          SF:src/lib.rs
+          DA:1,1
+          DA:2,0
+          end_of_record
+          EOF
+          if just cov-check > cov-check.log 2>&1; then
+            echo "AC-29 FAIL: cov-check passed on a below-floor lcov"
+            cat cov-check.log
+            exit 1
+          fi
+          grep -qE "FAIL|below|floor" cov-check.log || { echo "AC-29 FAIL: no floor signal in output"; cat cov-check.log; exit 1; }
+          echo "AC-29 PASS: below-floor coverage detected"
+          rm -f target/llvm-cov/lcov.info cov-check.log
+
+      # Negative test: a seeded "compatibility shim" literal must FAIL the
+      # vocabulary gate; provider vocabulary ("api_compat") must pass.
+      - name: anti-rot vocab negative (AC-30)
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          mkdir -p "$tmp/src"
+          printf 'pub const VIOLATION: &str = "compatibility shim";\n' > "$tmp/src/lib.rs"
+          if cargo xtask anti-rot --gate vocab --root "$tmp" > vocab-negative.log 2>&1; then
+            echo "AC-30 FAIL: vocab gate passed on a seeded shim literal"
+            cat vocab-negative.log
+            exit 1
+          fi
+          grep -q "forbidden language" vocab-negative.log || { echo "AC-30 FAIL: no vocab signal"; cat vocab-negative.log; exit 1; }
+          echo "AC-30 PASS: forbidden vocabulary detected"
+          printf 'pub const OK: &str = "openai_compatible api_compat";\n' > "$tmp/src/lib.rs"
+          cargo xtask anti-rot --gate vocab --root "$tmp"
+          rm -rf "$tmp" vocab-negative.log
+
+      # Negative test: a function bridging wire::Event -> Event (same simple
+      # name, different package) must trip the forked-type converter.
+      - name: anti-rot converter negative (AC-31)
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          mkdir -p "$tmp/src"
+          cat > "$tmp/src/lib.rs" << 'EOF'
+          mod wire {
+              pub struct Event;
+          }
+          pub struct Event;
+          pub fn to_event(e: wire::Event) -> Event {
+              Event
+          }
+          EOF
+          if cargo xtask anti-rot --gate converter --root "$tmp" > converter-negative.log 2>&1; then
+            echo "AC-31 FAIL: converter gate passed on a seeded forked-type bridge"
+            cat converter-negative.log
+            exit 1
+          fi
+          grep -q "collapse the forked type" converter-negative.log || { echo "AC-31 FAIL: no tripwire signal"; cat converter-negative.log; exit 1; }
+          echo "AC-31 PASS: forked-type converter detected"
+          rm -rf "$tmp" converter-negative.log
+
+      # Negative test: a justfile recipe that lost its pattern must FAIL the
+      # gate-honesty meta-gate.
+      - name: anti-rot honesty negative (AC-32)
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          printf 'clippy:\n    cargo clippy --workspace\n' > "$tmp/justfile"
+          if cargo xtask anti-rot --gate honesty --root "$tmp" > honesty-negative.log 2>&1; then
+            echo "AC-32 FAIL: honesty gate passed on a recipe without -D warnings"
+            cat honesty-negative.log
+            exit 1
+          fi
+          grep -q "lost its" honesty-negative.log || { echo "AC-32 FAIL: no honesty signal"; cat honesty-negative.log; exit 1; }
+          echo "AC-32 PASS: weakened gate recipe detected"
+          rm -rf "$tmp" honesty-negative.log
+
+  # G1 extras group 1 — doc + deny + audit. Cheap; runs on PRs too.
+  extras-supply-chain:
+    name: extras-supply-chain (ubuntu-26.04)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    needs: [gate-fmt-clippy, gate-test, gate-meta]
+    env:
+      # Disk relief (flavite discipline): no incremental caches; slim
+      # debuginfo on jobs that do not measure coverage. The coverage job
+      # below keeps full debuginfo — llvm-cov needs it for line mapping.
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: 1.55.1
+
+      # Container runners (act, bare ubuntu:26.04) lack git/cargo; GitHub
+      # hosted runners ship them, so this is a no-op there (env.ACT unset).
+      - name: Provision container toolchain
+        if: ${{ env.ACT == 'true' }}
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq git curl build-essential fasm
+          curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: ${{ !env.ACT }}
+        with:
+          key: ubuntu-26.04-rust-${{ hashFiles('Cargo.lock') }}
+          lookup-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Install cargo-deny + cargo-audit (pinned)
+        run: |
+          cargo install cargo-deny --version 0.20.2 --locked
+          cargo install cargo-audit --version 0.22.2 --locked
+
+      - name: G1 extras — supply chain (doc + deny + audit)
+        run: just ci-extras-supply-chain
+
+  # G1 extras group 2 — the full instrumented llvm-cov build + floors.
+  # Push-only: PRs are gated by the gate-* jobs.
+  extras-coverage:
+    name: extras-coverage (ubuntu-26.04)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    needs: [gate-fmt-clippy, gate-test, gate-meta]
+    if: github.event_name == 'push'
+    env:
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: 1.55.1
+
+      # Container runners (act, bare ubuntu:26.04) lack git/cargo; GitHub
+      # hosted runners ship them, so this is a no-op there (env.ACT unset).
+      - name: Provision container toolchain
+        if: ${{ env.ACT == 'true' }}
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq git curl build-essential fasm
+          curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: ${{ !env.ACT }}
+        with:
+          key: ubuntu-26.04-rust-${{ hashFiles('Cargo.lock') }}
+          lookup-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Install cargo-llvm-cov (pinned)
+        run: cargo install cargo-llvm-cov --version 0.9.1 --locked
+
+      - name: G1 extras — coverage floors
+        run: just ci-extras-coverage
+
+      # Coverage reports are CI artifacts — no third-party coverage service.
+      - name: Upload lcov artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: lcov-info
+          path: target/llvm-cov/lcov.info
+          if-no-files-found: error
+          retention-days: 7
+
+  # G1 extras group 3 — MSRV + fuzz build + smoke. Push-only.
+  extras-msrv-fuzz:
+    name: extras-msrv-fuzz (ubuntu-26.04)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    needs: [gate-fmt-clippy, gate-test, gate-meta]
+    if: github.event_name == 'push'
+    env:
+      # Disk relief: no incremental caches; slim debuginfo (fuzz builds are
+      # release-mode, but the MSRV check and any dev-profile leakage benefit).
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: 1.55.1
+
+      # Container runners (act, bare ubuntu:26.04) lack git/cargo; GitHub
+      # hosted runners ship them, so this is a no-op there (env.ACT unset).
+      - name: Provision container toolchain
+        if: ${{ env.ACT == 'true' }}
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq git curl build-essential fasm
+          curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: ${{ !env.ACT }}
+        with:
+          key: ubuntu-26.04-rust-${{ hashFiles('Cargo.lock') }}
+          lookup-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Install nightly + cargo-fuzz (pinned)
+        run: |
+          rustup toolchain install nightly-2026-09-29 --profile minimal --component rust-src
+          cargo install cargo-fuzz --version 0.13.2 --locked
+
+      - name: G1 extras — MSRV + fuzz build + fuzz smoke
+        run: just ci-extras-msrv-fuzz

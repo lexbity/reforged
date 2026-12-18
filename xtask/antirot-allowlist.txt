@@ -1,0 +1,9 @@
+# Per-violation allowlist for the converter tripwire (`cargo xtask anti-rot`).
+# One EXACT violation string per line; `#` comments and blank lines allowed.
+#
+# Ratchet: the runner validates this file against live violations on every
+# run — fixing a violation without removing its entry fails the gate as a
+# stale-allowlist violation, so this list can only shrink. A genuine
+# representation converter between two distinct types that happen to share a
+# simple name is the documented exception; record it here with a reason
+# comment above the entry.

@@ -1,0 +1,6 @@
+[toolchain]
+# Dated nightly pin for the fuzz workspace only (the root workspace pins
+# stable in ../rust-toolchain.toml). rust-src is required by cargo-fuzz's
+# -Z build-std fallback paths.
+channel = "nightly-2026-09-29"
+components = ["rust-src"]

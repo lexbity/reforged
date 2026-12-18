@@ -1,0 +1,2 @@
+# MSRV matches the workspace rust-version (raised by bevy 0.20.1).
+msrv = "1.98.1"

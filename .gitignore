@@ -1,0 +1,16 @@
+/target
+fuzz/target
+fuzz/coverage
+fuzz/artifacts
+
+# Negative-test logs — CI steps clean them up on success; a failure leaves
+# them behind for triage, and they are not repository content.
+*-negative.log
+cov-check.log
+
+# stays gitignored - documentation scratchpad
+/devdocs
+
+# Editor swap files.
+*.swp
+*.kate-swp

@@ -1,0 +1,8 @@
+[toolchain]
+# Pinned exact stable release. MSRV is `rust-version` in Cargo.toml,
+# enforced by `just msrv` — not by this pin.
+# llvm-tools-preview is load-bearing: cargo-llvm-cov needs it to process
+# coverage artifacts.
+channel = "1.100.1"
+components = ["rustfmt", "clippy", "llvm-tools-preview"]
+profile = "minimal"

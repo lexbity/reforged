@@ -1,0 +1,19 @@
+[package]
+name = "xtask"
+version = "0.1.0"
+edition = "2024"
+publish = false
+# cargo-deny gates unlicensed crates, publish flag notwithstanding.
+license = "MIT OR Apache-2.0"
+
+# The coverage gate is dependency-free (hand-rolled lcov + TOML parsers,
+# src/cov.rs, src/config.rs) so the floor carries no supply-chain surface.
+# The anti-rot AST gates deliberately depend on syn: an AST gate that parses
+# Rust by hand would be its own rot vector. syn itself is gated by
+# cargo-deny/cargo-audit like every other dependency.
+[dependencies]
+syn = { version = "2.0", features = ["full", "visit"] }
+proc-macro2 = { version = "1", features = ["span-locations"] }
+
+[lints]
+workspace = true

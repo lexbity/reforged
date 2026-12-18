@@ -1,0 +1,23 @@
+[package]
+name = "app-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+app = { path = ".." }
+
+[[bin]]
+name = "api_smoke"
+path = "fuzz_targets/api_smoke.rs"
+test = false
+doc = false
+bench = false
+
+# Deliberately detached from the root workspace: fuzz dependencies must
+# never appear in the product Cargo.lock.
+[workspace]

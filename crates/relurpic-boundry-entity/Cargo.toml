@@ -1,0 +1,11 @@
+[package]
+name = "relurpic-boundry-entity"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+# First-party ECS entity boundary crate (bevy_ecs domain). Intentionally
+# dependency-free until the entity surface exists.
+
+[lints]
+workspace = true

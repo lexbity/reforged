@@ -1,0 +1,16 @@
+[package]
+name = "relurpic-bridge"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+# First-party glue between the bevy app and the relurpfizz inference stack.
+
+[dependencies]
+hosted = { workspace = true }
+relurpic-boundry-entity = { workspace = true }
+# Zero-copy IPC transport between the app process and the inference process.
+iceoryx2 = "0.10"
+
+[lints]
+workspace = true
