@@ -64,20 +64,21 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-        with:
-          just-version: 1.55.1
-
-      # Container runners (act, bare ubuntu:26.04) lack git/cargo; GitHub
+      # Container runners (act, bare ubuntu:26.04) lack node/git/cargo; GitHub
       # hosted runners ship them, so this is a no-op there (env.ACT unset).
+      # MUST run before the first JS action (setup-just) under act.
       - name: Provision container toolchain
         if: ${{ env.ACT == 'true' }}
         run: |
           apt-get update -qq
-          apt-get install -y -qq git curl build-essential fasm
+          apt-get install -y -qq nodejs git curl build-essential fasm pkg-config libudev-dev libasound2-dev libwayland-dev libxkbcommon-dev pkg-config libudev-dev libasound2-dev libwayland-dev libxkbcommon-dev
           curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: 1.55.1
 
 
       # PR runs are lookup-only, so a fork PR cannot write the shared cache.
@@ -101,20 +102,21 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-        with:
-          just-version: 1.55.1
-
-      # Container runners (act, bare ubuntu:26.04) lack git/cargo; GitHub
+      # Container runners (act, bare ubuntu:26.04) lack node/git/cargo; GitHub
       # hosted runners ship them, so this is a no-op there (env.ACT unset).
+      # MUST run before the first JS action (setup-just) under act.
       - name: Provision container toolchain
         if: ${{ env.ACT == 'true' }}
         run: |
           apt-get update -qq
-          apt-get install -y -qq git curl build-essential fasm
+          apt-get install -y -qq nodejs git curl build-essential fasm pkg-config libudev-dev libasound2-dev libwayland-dev libxkbcommon-dev
           curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: 1.55.1
 
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
@@ -135,20 +137,21 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-        with:
-          just-version: 1.55.1
-
-      # Container runners (act, bare ubuntu:26.04) lack git/cargo; GitHub
+      # Container runners (act, bare ubuntu:26.04) lack node/git/cargo; GitHub
       # hosted runners ship them, so this is a no-op there (env.ACT unset).
+      # MUST run before the first JS action (setup-just) under act.
       - name: Provision container toolchain
         if: ${{ env.ACT == 'true' }}
         run: |
           apt-get update -qq
-          apt-get install -y -qq git curl build-essential fasm
+          apt-get install -y -qq nodejs git curl build-essential fasm pkg-config libudev-dev libasound2-dev libwayland-dev libxkbcommon-dev
           curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: 1.55.1
 
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
@@ -262,20 +265,21 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-        with:
-          just-version: 1.55.1
-
-      # Container runners (act, bare ubuntu:26.04) lack git/cargo; GitHub
+      # Container runners (act, bare ubuntu:26.04) lack node/git/cargo; GitHub
       # hosted runners ship them, so this is a no-op there (env.ACT unset).
+      # MUST run before the first JS action (setup-just) under act.
       - name: Provision container toolchain
         if: ${{ env.ACT == 'true' }}
         run: |
           apt-get update -qq
-          apt-get install -y -qq git curl build-essential fasm
+          apt-get install -y -qq nodejs git curl build-essential fasm pkg-config libudev-dev libasound2-dev libwayland-dev libxkbcommon-dev
           curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: 1.55.1
 
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
@@ -307,20 +311,21 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-        with:
-          just-version: 1.55.1
-
-      # Container runners (act, bare ubuntu:26.04) lack git/cargo; GitHub
+      # Container runners (act, bare ubuntu:26.04) lack node/git/cargo; GitHub
       # hosted runners ship them, so this is a no-op there (env.ACT unset).
+      # MUST run before the first JS action (setup-just) under act.
       - name: Provision container toolchain
         if: ${{ env.ACT == 'true' }}
         run: |
           apt-get update -qq
-          apt-get install -y -qq git curl build-essential fasm
+          apt-get install -y -qq nodejs git curl build-essential fasm pkg-config libudev-dev libasound2-dev libwayland-dev libxkbcommon-dev
           curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: 1.55.1
 
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
@@ -362,20 +367,21 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-        with:
-          just-version: 1.55.1
-
-      # Container runners (act, bare ubuntu:26.04) lack git/cargo; GitHub
+      # Container runners (act, bare ubuntu:26.04) lack node/git/cargo; GitHub
       # hosted runners ship them, so this is a no-op there (env.ACT unset).
+      # MUST run before the first JS action (setup-just) under act.
       - name: Provision container toolchain
         if: ${{ env.ACT == 'true' }}
         run: |
           apt-get update -qq
-          apt-get install -y -qq git curl build-essential fasm
+          apt-get install -y -qq nodejs git curl build-essential fasm pkg-config libudev-dev libasound2-dev libwayland-dev libxkbcommon-dev
           curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: 1.55.1
 
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
